@@ -17,9 +17,9 @@
 
     <div class="d-flex justify-content-between align-items-center mb-3">
         <h1 class="h3">Автомобілі в наявності</h1>
-        @auth
+        @can('create', \App\Models\Car::class)
             <a href="{{ route('cars.create') }}" class="btn btn-primary">+ Додати авто</a>
-        @endauth
+        @endcan
     </div>
 
     <form method="GET" action="{{ route('cars.index') }}" class="row g-2 mb-3">
@@ -103,7 +103,12 @@
                     <td>{{ $car->features_count }}</td>
                     @auth
                         <td>
-                            <a href="{{ route('cars.edit', $car) }}" class="btn btn-sm btn-outline-primary">Редагувати</a>
+                            {{-- Кнопка лише для того, кому політика дозволяє редагувати саме це авто --}}
+                            @can('update', $car)
+                                <a href="{{ route('cars.edit', $car) }}" class="btn btn-sm btn-outline-primary">Редагувати</a>
+                            @else
+                                <span class="text-muted">—</span>
+                            @endcan
                         </td>
                     @endauth
                 </tr>

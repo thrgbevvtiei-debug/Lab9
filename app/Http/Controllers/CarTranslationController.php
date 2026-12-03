@@ -4,11 +4,14 @@ namespace App\Http\Controllers;
 
 use App\Models\Car;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 
 class CarTranslationController extends Controller
 {
     public function edit(Car $car)
     {
+        Gate::authorize('update', $car);
+
         $car->load('translations');
 
         return view('cars.translations', [
@@ -20,6 +23,8 @@ class CarTranslationController extends Controller
 
     public function update(Request $request, Car $car)
     {
+        Gate::authorize('update', $car);
+
         $main = config('app.fallback_locale');
 
         $request->validate([
