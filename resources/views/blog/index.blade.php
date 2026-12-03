@@ -29,12 +29,12 @@
 
     <h1>Блог</h1>
 
-    @auth
-        <p>
-            <a href="{{ route('blog.admin') }}">Адміністрування</a> ·
-            <a href="{{ route('filters.index') }}">Довідник міток</a>
-        </p>
-    @endauth
+    @hasanyrole('admin|manager')
+    <p>
+        <a href="{{ route('blog.admin') }}">Адміністрування</a> ·
+        <a href="{{ route('filters.index') }}">Довідник міток</a>
+    </p>
+    @endhasanyrole
 
     <nav class="blog-filters d-flex flex-wrap gap-2 my-3">
         <a href="{{ route('blog.index') }}"

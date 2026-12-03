@@ -8,6 +8,7 @@ use App\Models\Feature;
 use App\Queries\CarFilter;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Gate;
 
 class CarController extends Controller
 {
@@ -35,6 +36,8 @@ class CarController extends Controller
 
     public function create()
     {
+        Gate::authorize('create', Car::class);
+
         return view('cars.create', [
             'features' => Feature::orderBy('name')->pluck('name', 'id'),
             'selected' => [],
@@ -43,9 +46,11 @@ class CarController extends Controller
 
     public function store(CarRequest $request)
     {
+        Gate::authorize('create', Car::class);
+
         $data = $request->validated();
 
-        // Запам'ятовуємо, хто додав авто (маршрут закритий middleware auth)
+        // Запам'ятовуємо, хто додав авто: за цим полем політика перевіряє власника
         $car = Car::create([
             ...Arr::except($data, ['features']),
             'user_id' => auth()->id(),
@@ -71,6 +76,8 @@ class CarController extends Controller
 
     public function edit(Car $car)
     {
+        Gate::authorize('update', $car);
+
         $car->load('features');
 
         return view('cars.edit', [
@@ -82,6 +89,8 @@ class CarController extends Controller
 
     public function update(CarRequest $request, Car $car)
     {
+        Gate::authorize('update', $car);
+
         $data = $request->validated();
 
         $car->update(Arr::except($data, ['features']));
@@ -92,6 +101,8 @@ class CarController extends Controller
 
     public function destroy(Car $car)
     {
+        Gate::authorize('delete', $car);
+
         $car->delete();
 
         return redirect()->route('cars.index')->with('success', 'Авто видалено.');

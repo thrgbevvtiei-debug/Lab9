@@ -20,15 +20,31 @@
                href="{{ route('countries.index') }}">Країни</a>
             <a class="nav-link {{ request()->routeIs('blog.index', 'blog.show') ? 'active' : '' }}"
                href="{{ route('blog.index') }}">Блог</a>
-            <a class="nav-link {{ request()->routeIs('stats.*') ? 'active' : '' }}"
-               href="{{ route('stats.pages') }}">Статистика</a>
 
-            {{-- Лише для користувачів, що увійшли --}}
+            {{-- Менеджер та адміністратор: керування блогом і мітками --}}
+            @hasanyrole('admin|manager')
+            <a class="nav-link {{ request()->routeIs('blog.admin') ? 'active' : '' }}"
+               href="{{ route('blog.admin') }}">Керування блогом</a>
+            <a class="nav-link {{ request()->routeIs('filters.*') ? 'active' : '' }}"
+               href="{{ route('filters.index') }}">Мітки</a>
+            @endhasanyrole
+
+            {{-- Лише за дозволом viewStats (адміністратор) --}}
+            @can('viewStats')
+                <a class="nav-link {{ request()->routeIs('stats.*') ? 'active' : '' }}"
+                   href="{{ route('stats.pages') }}">Статистика</a>
+            @endcan
+
+            {{-- Лише адміністратор: керування користувачами (маршрут з'явиться пізніше) --}}
+            @role('admin')
+            @if (\Illuminate\Support\Facades\Route::has('users.index'))
+                <a class="nav-link {{ request()->routeIs('users.*') ? 'active' : '' }}"
+                   href="{{ route('users.index') }}">Користувачі</a>
+            @endif
+            @endrole
+
+            {{-- Усі, хто увійшов: кабінет і профіль --}}
             @auth
-                <a class="nav-link {{ request()->routeIs('blog.admin') ? 'active' : '' }}"
-                   href="{{ route('blog.admin') }}">Керування блогом</a>
-                <a class="nav-link {{ request()->routeIs('filters.*') ? 'active' : '' }}"
-                   href="{{ route('filters.index') }}">Мітки</a>
                 <a class="nav-link {{ request()->routeIs('dashboard') ? 'active' : '' }}"
                    href="{{ route('dashboard') }}">Кабінет</a>
                 <a class="nav-link {{ request()->routeIs('profile.*') ? 'active' : '' }}"
@@ -45,6 +61,8 @@
             @endforeach
 
             @auth
+                <span class="badge text-bg-info">{{ auth()->user()->getRoleNames()->implode(', ') ?: 'без ролі' }}</span>
+
                 {{-- Вихід через POST з CSRF-захистом --}}
                 <form method="POST" action="{{ route('logout') }}" class="m-0">
                     @csrf

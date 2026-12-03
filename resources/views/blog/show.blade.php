@@ -29,9 +29,9 @@
 
     <p class="mt-4">
         <a href="{{ route('blog.index') }}">← До переліку</a>
-        @auth
-            · <a href="{{ route('blog.edit', $blog) }}">Редагувати</a>
-            · <a href="{{ route('blog.tags', $blog) }}">Мітки (DualListBox)</a>
-        @endauth
+        @hasanyrole('admin|manager')
+        · <a href="{{ route('blog.edit', $blog) }}">Редагувати</a>
+        · <a href="{{ route('blog.tags', $blog) }}">Мітки (DualListBox)</a>
+        @endhasanyrole
     </p>
 @endsection

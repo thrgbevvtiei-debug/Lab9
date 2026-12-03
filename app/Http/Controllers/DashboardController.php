@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Car;
+use App\Models\User;
 use Illuminate\Http\Request;
 
 class DashboardController extends Controller
@@ -11,17 +12,36 @@ class DashboardController extends Controller
     {
         $user = $request->user();
 
-        // Лише авто поточного користувача; with/withCount, щоб не було N+1
-        $cars = Car::query()
-            ->withTranslation()
-            ->withCount('features')
-            ->where('user_id', $user->id)
-            ->latest('id')
-            ->paginate(5);
+        // Адміністратор: загальна статистика системи
+        if ($user->hasRole('admin')) {
+            return view('cabinet.admin', [
+                'user'         => $user,
+                'totalCars'    => Car::count(),
+                'withoutOwner' => Car::whereNull('user_id')->count(),
+                'managers'     => User::role('manager')->count(),
+                'clients'      => User::role('client')->count(),
+                'latest'       => Car::with('owner')->latest('id')->limit(5)->get(),
+            ]);
+        }
 
-        return view('dashboard', [
-            'user' => $user,
-            'cars' => $cars,
+        // Менеджер: лише власні авто (with/withCount, щоб не було N+1)
+        if ($user->hasRole('manager')) {
+            return view('cabinet.manager', [
+                'user' => $user,
+                'cars' => Car::query()
+                    ->withTranslation()
+                    ->withCount('features')
+                    ->where('user_id', $user->id)
+                    ->latest('id')
+                    ->paginate(5),
+            ]);
+        }
+
+        // Клієнт (і користувач без ролі): перегляд каталогу
+        return view('cabinet.client', [
+            'user'   => $user,
+            'latest' => Car::query()->withTranslation()->latest('id')->limit(5)->get(),
+            'total'  => Car::count(),
         ]);
     }
 }
